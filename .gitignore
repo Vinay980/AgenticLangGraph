@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Jupyter & LangGraph local runtime state
+.ipynb_checkpoints/
+.langgraph_api/
+*.sqlite
+*.db
