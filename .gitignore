@@ -12,6 +12,7 @@ wheels/
 # Environment variables & secrets
 .env
 .env.*
+!.env.example
 
 # Jupyter & LangGraph local runtime state
 .ipynb_checkpoints/
