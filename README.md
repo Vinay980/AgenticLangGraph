@@ -46,6 +46,7 @@ AgenticLangGraph/
 │   └── langgraph.json             # LangGraph CLI / Studio configuration
 ├── 4-Agents/
 │   └── multiaiagent.ipynb         # Multi-agent workflow experiments
+├── 5-MCPModel/                   # Model Context Protocol (MCP) client/server integration examples
 ├── src/
 │   └── agenticlanggraph/          # Python package
 ├── .python-version                # Python version used by the project
@@ -285,6 +286,56 @@ A top-level supervisor manages multiple team leaders. Each team leader is itself
 - **Hierarchical multi-agent:** a top-level supervisor coordinates team leaders, and each team leader manages specialist agents.
 
 These are architecture patterns, not three separate LangGraph APIs. They can be built with LangGraph nodes, edges, conditional routing, shared state, and subgraphs.
+
+## Model Context Protocol (MCP)
+
+The **5-MCPModel/** section explores connecting LangChain agents to external tools through the **Model Context Protocol (MCP)**. MCP provides a standard way for an AI application to discover and use capabilities exposed by independent MCP servers.
+
+The examples demonstrate the MCP client-to-server workflow, including connecting to multiple servers and making their tools available to an agent.
+
+### MCP architecture
+
+~~~mermaid
+flowchart TD
+    U([User Request]) --> A[LangChain Agent]
+    A --> C[MCP Client]
+    C --> M{MCP Server}
+    M -->|stdio| S1[Math MCP Server]
+    M -->|HTTP| S2[Remote / HTTP MCP Server]
+    S1 --> T[Tool Results]
+    S2 --> T
+    T --> C
+    C --> A
+    A --> R([Final Response])
+~~~
+
+### Key concepts
+
+- **MCP server:** Exposes tools or other capabilities to MCP clients.
+- **MCP client:** Connects to one or more MCP servers and makes their tools available to the application.
+- **stdio transport:** Runs a local MCP server as a subprocess and communicates through standard input/output.
+- **HTTP transport:** Connects to an MCP server exposed through an HTTP endpoint.
+- **Agent integration:** The connected MCP tools can be provided to a LangChain agent so it can choose and invoke tools while handling a user's request.
+
+### Example server configuration
+
+The examples use a configuration pattern to connect to separate MCP servers. A local server can use stdio, while an HTTP-based server can be configured with its endpoint:
+
+~~~python
+config = {
+    "mcpServers": {
+        "math": {
+            "command": "python",
+            "args": ["mathserver.py"],
+        },
+        "weather": {
+            "url": "http://localhost:8000/mcp",
+        },
+    }
+}
+~~~
+
+Run the relevant MCP server before starting the client when the example expects a locally hosted HTTP endpoint. For stdio-based servers, make sure the configured command, script path, and Python environment are correct.
 
 ## How a tool-using agent graph works
 
